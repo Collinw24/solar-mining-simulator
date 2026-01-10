@@ -1,0 +1,133 @@
+# Solar Mining Simulator Configuration
+# All parameters can be overridden at runtime
+
+simulation:
+  internal_step_seconds: 1.0
+  default_day_length_seconds: 180.0
+
+solar:
+  default_max_kw: 60.0
+  noise_std_dev_factor: 0.02
+
+battery:
+  default_capacity_kwh: 20.0
+  # LiFePO4 cell parameters (16S configuration = 51.2V nominal)
+  cells_in_series: 16
+  cell_nominal_voltage: 3.2
+  cell_max_voltage: 3.65
+  cell_min_voltage: 2.5
+  cell_knee_voltage: 3.0  # Voltage where capacity drops rapidly
+  nominal_voltage: 51.2
+  max_voltage: 58.4  # 16 * 3.65
+  min_voltage: 40.0  # 16 * 2.5
+  low_voltage_shutdown: 48.0
+  # Charge/discharge limits
+  default_charge_power_limit_kw: 50.0
+  default_discharge_power_limit_kw: 50.0
+  charge_efficiency: 0.97  # Round-trip ~94%
+  discharge_efficiency: 0.97
+  # Degradation
+  initial_health: 1.0
+  wear_factor_per_cycle: 0.0001  # 10,000 cycles to 0%
+  wear_factor_per_hour: 0.00001  # Calendar aging
+  # Thermal
+  optimal_temp_min_c: 15.0
+  optimal_temp_max_c: 35.0
+  max_charge_temp_c: 45.0
+  min_charge_temp_c: 0.0  # LiFePO4 won't charge below 0C
+
+miners:
+  default_count: 20
+  # Power ranges (kW) - Based on S19j Pro
+  nominal_power_kw: 3.068
+  min_power_kw: 2.568
+  max_power_kw: 3.568
+  off_power_kw: 0.01  # Standby draw
+  # Hashrate at power points (TH/s)
+  hashrate_at_min_ths: 95.0
+  hashrate_at_nominal_ths: 104.0
+  hashrate_at_max_ths: 118.0
+  # Startup behavior
+  startup_time_seconds: 180.0  # 3 minutes to reach full hashrate
+  startup_power_factor: 0.7  # Power draw during startup
+  # Thermal
+  idle_temp_c: 25.0
+  max_chip_temp_c: 95.0
+  thermal_throttle_temp_c: 85.0
+  shutdown_temp_c: 100.0
+  thermal_mass_j_per_c: 5000.0  # Heat capacity
+  heat_generation_factor: 0.95  # 95% of power becomes heat
+  # Per-miner variance
+  efficiency_variance_pct: 0.08  # +/- 8% efficiency variance between units
+  degradation_rate_variance_pct: 0.20  # +/- 20% degradation rate variance
+  # Cooldowns
+  power_change_cooldown_seconds: 30.0
+
+cooling:
+  # Container/facility thermal model
+  ambient_temp_c: 25.0
+  container_thermal_mass_j_per_c: 50000.0
+  base_cooling_power_w: 500.0  # Always-on ventilation
+  max_cooling_power_w: 5000.0  # Full fan power
+  cooling_efficiency: 0.8  # Watts of heat removed per watt of fan power
+  fan_power_per_miner_w: 15.0
+
+inverter:
+  # Inverter efficiency curve (efficiency at % of rated capacity)
+  rated_capacity_kw: 60.0
+  efficiency_curve:
+    0.0: 0.0
+    0.1: 0.88
+    0.2: 0.92
+    0.3: 0.94
+    0.5: 0.95
+    0.75: 0.96
+    1.0: 0.95
+    1.1: 0.93  # Overload
+
+clouds:
+  # Cloud event simulation
+  enabled: true
+  # Event generation
+  min_event_interval_seconds: 30.0
+  max_event_interval_seconds: 300.0
+  min_duration_seconds: 10.0
+  max_duration_seconds: 120.0
+  min_coverage: 0.1  # 10% reduction
+  max_coverage: 0.9  # 90% reduction
+  # Ramp behavior
+  ramp_up_seconds: 5.0  # Time for cloud to fully cover
+  ramp_down_seconds: 8.0  # Time for cloud to clear
+  # Weather patterns
+  clear_day_probability: 0.3
+  partly_cloudy_probability: 0.5
+  overcast_probability: 0.2
+
+prediction:
+  # Simulated prediction accuracy
+  enabled: true
+  sky_camera_accuracy: 0.85  # 85% accurate predictions
+  prediction_horizon_seconds: 60.0  # How far ahead we predict
+  satellite_accuracy: 0.70  # Lower accuracy, longer horizon
+  satellite_horizon_seconds: 3600.0
+
+controller:
+  default_type: "Advanced"
+  tick_rate_seconds: 5
+  soc_target_high: 0.98
+  soc_target_low: 0.95
+  min_batt_discharge_soc: 0.20
+  solar_matching_min_soc: 0.90
+  power_buffer_kw: 0.5
+  solar_trend_window_seconds: 60
+  power_step_kw: 0.1
+
+base_loads:
+  inverter_network_kw: 0.400
+  fan_per_miner_kw: 0.015
+
+gui:
+  plot_data_points: 600
+  timer_interval_ms: 100
+  rolling_hashrate_window_seconds: 3600
+  plot_update_batch_size: 10
